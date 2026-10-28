@@ -21,6 +21,52 @@ class MoviesController < ApplicationController
     # default: render 'new' template
   end
 
+
+
+def search_tmdb
+  @movies = []
+
+  return unless params[:commit] == 'Search'
+
+  if params[:title].blank?
+    flash.now[:danger] = 'Please fill in all required fields!'
+    return
+  end
+
+  search_params = {
+    title: params[:title],
+    release_year: params[:release_year],
+    language: params[:language]
+  }
+
+  begin
+    @movies = Movie.find_in_tmdb(search_params)
+
+    if @movies.empty?
+      flash.now[:danger] = 'No movies found with given parameters!'
+    end
+  rescue StandardError => e
+    Rails.logger.error("TMDb search error: #{e.message}")
+    flash.now[:danger] = 'Unable to search TMDb. Please try again.'
+  end
+end
+
+
+def add_movie
+  movie = Movie.create!(
+    title: params[:title],
+    rating: params[:rating],
+    release_date: params[:release_date],
+    description: params[:description]
+  )
+
+  flash[:success] = "#{movie.title} was successfully added to RottenPotatoes."
+
+  redirect_to search_tmdb_path
+end
+
+
+
   def create
     @movie = Movie.create!(movie_params)
     flash[:notice] = "#{@movie.title} was successfully created."
