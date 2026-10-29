@@ -46,14 +46,20 @@ def self.find_in_tmdb(search_params)
     rescue ArgumentError
       nil
     end
+# Movies without a release date should still appear in results.
+# Exclude only movies that are already saved.
+existing_movies = Movie.where(title: movie['title'])
 
-    next if release_date.nil?
+if release_date.nil?
+  existing_movies = existing_movies.where(release_date: nil)
+else
+  existing_movies = existing_movies.where(
+    release_date: release_date.all_day
+  )
+end
 
-    # Skip movies already saved in the database
+next if existing_movies.exists?
 
-    next if Movie.where(title: movie['title'])
-            .where(release_date: release_date.all_day)
-            .exists?
 
 
     Movie.new(
