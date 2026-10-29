@@ -16,13 +16,17 @@ group :development, :test do
   # Use sqlite3 as the database for Active Record
   gem 'sqlite3', '>= 1.4'
   gem 'webmock'
-  gem 'web-console'
+
   gem 'simplecov'
 end
 
 group :test do
   gem 'rails-controller-testing'
   gem 'guard-rspec'
+end
+
+group :development do
+  gem 'web-console'
 end
 
 group :production do
