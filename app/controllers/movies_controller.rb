@@ -23,13 +23,14 @@ class MoviesController < ApplicationController
 
 
 
+
 def search_tmdb
   @movies = []
 
-  return unless params[:commit] == 'Search'
+  return unless params.key?(:title)
 
   if params[:title].blank?
-    flash.now[:danger] = 'Please fill in all required fields!'
+    flash.now[:warning] = 'Please fill in all required fields!'
     return
   end
 
@@ -43,11 +44,11 @@ def search_tmdb
     @movies = Movie.find_in_tmdb(search_params)
 
     if @movies.empty?
-      flash.now[:danger] = 'No movies found with given parameters!'
+      flash.now[:warning] = 'No movies found with given parameters!'
     end
   rescue StandardError => e
     Rails.logger.error("TMDb search error: #{e.message}")
-    flash.now[:danger] = 'Unable to search TMDb. Please try again.'
+    flash.now[:warning] = 'Unable to search TMDb. Please try again.'
   end
 end
 

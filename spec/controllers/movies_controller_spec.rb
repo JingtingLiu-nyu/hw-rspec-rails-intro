@@ -52,7 +52,7 @@ describe MoviesController, type: :controller do
         commit: 'Search'
       }
 
-      expect(flash.now[:danger]).
+      expect(flash.now[:warning]).
         to eq('Please fill in all required fields!')
     end
 
@@ -61,7 +61,7 @@ describe MoviesController, type: :controller do
 
       get :search_tmdb, params: @request_params
 
-      expect(flash.now[:danger]).
+      expect(flash.now[:warning]).
         to eq('No movies found with given parameters!')
     end
 
@@ -73,6 +73,18 @@ describe MoviesController, type: :controller do
       expect(assigns(:movies)).to eq([])
     end
   end
+
+it 'searches when title is provided without commit parameter' do
+  allow(Movie).to receive(:find_in_tmdb).and_return(@fake_results)
+
+  get :search_tmdb, params: {
+    title: 'hardware',
+    release_year: '',
+    language: 'all'
+  }
+
+  expect(assigns(:movies)).to eq(@fake_results)
+end
 
 
 describe 'adding a movie from TMDb' do
